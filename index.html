@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TG Levels - Screen-wise API Review Portal</title>
+  
+  <!-- Modern Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Custom Developer Portal CSS -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Navbar Header -->
+    <header class="navbar">
+      <div class="brand-section">
+        <div class="brand-logo">TG</div>
+        <div>
+          <span class="brand-title">TG Levels</span>
+          <span class="brand-subtitle">Screen-wise API Review Portal</span>
+        </div>
+      </div>
+
+      <!-- Global Search Input -->
+      <div class="search-bar-container">
+        <div class="search-input-wrapper" id="global-search-input">
+          <i data-lucide="search" style="color: var(--text-muted); width: 16px; height: 16px;"></i>
+          <input type="text" class="search-input" placeholder="Search API / screen... e.g. send-otp, users, communities" readonly />
+          <span class="search-shortcut">/</span>
+        </div>
+      </div>
+
+      <!-- Top Action Toolbar -->
+      <div class="header-actions">
+        <span class="badge-total-apis" id="total-apis-badge">56 endpoints</span>
+        <button class="btn-tool" id="btn-add-pin"><i data-lucide="plus"></i> Add Pin</button>
+        <button class="btn-tool" id="btn-move-pins"><i data-lucide="move"></i> Move Pins</button>
+        <button class="btn-tool" id="btn-edit-pins"><i data-lucide="edit-3"></i> Edit Pins</button>
+        <button class="btn-tool btn-primary" id="btn-add-screenshot"><i data-lucide="image"></i> + Add screenshot</button>
+        <input type="file" id="file-input-screenshot" accept="image/*" style="display: none;" />
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="main-layout">
+      <!-- Left Sidebar Modules (Exact 15 Pages from Figma Sidebar) -->
+      <aside class="sidebar">
+        <div class="sidebar-header">MODULES / PAGES</div>
+        <div class="module-list" id="sidebar-module-list">
+          <!-- Dynamically Populated with 15 Sidebar Pages -->
+        </div>
+      </aside>
+
+      <!-- Center Main Screen Viewport -->
+      <main class="content-viewport">
+        <!-- Screen Title Header Bar -->
+        <div class="screen-header-bar">
+          <div>
+            <div class="breadcrumbs" id="breadcrumbs">SCREEN · USER MANAGEMENT</div>
+            <h1 class="screen-title" id="screen-title"><i data-lucide="users"></i> User Management</h1>
+            <p class="screen-description" id="screen-desc">User list, search, filters, dashboard summary cards, export and pagination.</p>
+          </div>
+        </div>
+
+        <!-- Canvas Container for Stacked Screenshots -->
+        <div class="canvas-wrapper">
+          <!-- Dynamically Rendered Page Screenshots Stack -->
+        </div>
+      </main>
+
+      <!-- Right Drawer / API Inspector Overlay -->
+      <aside class="drawer-overlay" id="drawer-overlay">
+        <!-- Rendered by UIRenderers.renderApiDrawer -->
+      </aside>
+    </div>
+  </div>
+
+  <!-- Global Command Palette Search Modal -->
+  <div class="search-modal-backdrop" id="search-modal-backdrop">
+    <div class="search-modal-card">
+      <div class="search-modal-input-row">
+        <i data-lucide="search" style="color: var(--text-muted);"></i>
+        <input type="text" id="modal-search-input" class="search-input" placeholder="Type an endpoint path, permission, or feature name..." style="font-size: 15px;" />
+      </div>
+      <div class="search-modal-results" id="modal-search-results">
+        <!-- Dynamically rendered search results -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Pin Dialog Modal -->
+  <div class="pin-editor-backdrop" id="pin-editor-backdrop" style="display: none;">
+    <div class="pin-editor-card">
+      <h3 style="font-size: 16px; font-weight: 700; color: white;" id="pin-editor-title-text">Add New API Pin</h3>
+      
+      <form id="pin-editor-form" style="display: flex; flex-direction: column; gap: 12px;">
+        <div class="form-group">
+          <label class="form-label">Feature / Pin Title</label>
+          <input type="text" class="form-input" id="form-pin-title" placeholder="e.g. Load User Table" required />
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 10px;">
+          <div class="form-group">
+            <label class="form-label">HTTP Method</label>
+            <select class="form-select" id="form-pin-method">
+              <option value="GET">GET</option>
+              <option value="POST">POST</option>
+              <option value="PATCH">PATCH</option>
+              <option value="PUT">PUT</option>
+              <option value="DELETE">DELETE</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">API Endpoint Path</label>
+            <input type="text" class="form-input" id="form-pin-endpoint" placeholder="/api/v1/admin/users" required />
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="form-group">
+            <label class="form-label">Permission</label>
+            <input type="text" class="form-input" id="form-pin-permission" placeholder="admin.user.view" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Implementation Status</label>
+            <select class="form-select" id="form-pin-status">
+              <option value="CONNECTED AND ALIGNED">CONNECTED AND ALIGNED</option>
+              <option value="API AVAILABLE">API AVAILABLE</option>
+              <option value="BACKEND DEVELOPMENT REQUIRED">BACKEND DEVELOPMENT REQUIRED</option>
+              <option value="SPECIFICATION DECISION REQUIRED">SPECIFICATION DECISION REQUIRED</option>
+              <option value="NOT IN PHASE 1">NOT IN PHASE 1</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Description & Business Notes</label>
+          <textarea class="form-textarea" id="form-pin-desc" placeholder="Explain what this API powers on the UI..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Expected Response Body (JSON)</label>
+          <textarea class="form-textarea" id="form-pin-response" style="min-height: 120px;" placeholder='{ "success": true, "data": {} }'></textarea>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px;">
+          <button type="button" class="btn-tool" id="btn-cancel-pin-editor">Cancel</button>
+          <button type="submit" class="btn-tool btn-primary">Save Pin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Core Scripts -->
+  <script src="js/contracts.js"></script>
+  <script src="js/pin-manager.js"></script>
+  <script src="js/ui-renderers.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
